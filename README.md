@@ -1,5 +1,7 @@
 # Storyturn
 
+[![CI](https://github.com/ongxx107/story-telling/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ongxx107/story-telling/actions/workflows/ci.yml)
+
 Interactive branching stories for young children, used together with a caregiver. A child answers a story character by voice, by typing or by tapping a picture, and the story takes a turn.
 
 **No generative model talks to the child.** An answer is compared with example sentences that a person wrote and reviewed, using vector search in PostgreSQL. It either matches one of the choices of the current scene with enough confidence, or the character asks again. Every line a character says was written in advance.

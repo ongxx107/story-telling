@@ -25,6 +25,13 @@ export const SYSTEM_CATEGORIES = {
   askedForGrownUp: "asked-for-grown-up",
 } as const;
 
+const SYSTEM_CATEGORY_VALUES = new Set<string>(Object.values(SYSTEM_CATEGORIES));
+
+/** True for a category that names a choice of a story, false for the system categories above. */
+export function isChoiceCategory(responseCategory: string): boolean {
+  return !SYSTEM_CATEGORY_VALUES.has(responseCategory);
+}
+
 export function initialState(story: Story): SessionState {
   return { sceneKey: story.start, flags: {}, visited: [story.start], retries: 0 };
 }
@@ -111,7 +118,8 @@ export function step(input: {
       status: "active",
       outcome: "clarify",
       reply,
-      event: log(SYSTEM_CATEGORIES.unsure, resolution.method),
+      // No skill tag, like every other global intent: not knowing is not practice.
+      event: log(SYSTEM_CATEGORIES.unsure, resolution.method, null),
     };
   }
 

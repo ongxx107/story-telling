@@ -131,6 +131,7 @@ describe("step with the shipped story", () => {
     for (let attempt = 0; attempt < MAX_CLARIFICATIONS; attempt++) {
       const result = play(state, unsure);
       expect(result.outcome).toBe("clarify");
+      expect(result.event).toMatchObject({ responseCategory: "unsure", skillTag: null });
       state = result.state;
     }
     expect(play(state, unsure).state.sceneKey).toBe("gust");

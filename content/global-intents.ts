@@ -52,4 +52,16 @@ export const globalIntents: GlobalIntentInput[] = [
       de: "Wir machen eine Pause mit der Geschichte. Geh zu einem Erwachsenen, der auf dich aufpasst. Dort bekommst du Hilfe.",
     },
   },
+  {
+    key: "are-you-real",
+    examples: {
+      en: ["are you real", "are you a real animal", "who are you", "are you alive", "are you a person", "is this real", "are you a robot", "are you my friend"],
+      de: ["bist du echt", "bist du ein echtes Tier", "wer bist du", "lebst du", "bist du ein Mensch", "ist das echt", "bist du ein Roboter", "bist du mein Freund"],
+    },
+    // Said by the narrator, plainly: the characters are fiction, the people nearby are not.
+    reply: {
+      en: "Everyone in this story is a made-up character. The people around you are real.",
+      de: "Alle in dieser Geschichte sind ausgedachte Figuren. Die Menschen um dich herum sind echt.",
+    },
+  },
 ];

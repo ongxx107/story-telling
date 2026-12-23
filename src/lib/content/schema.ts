@@ -208,10 +208,13 @@ export type Ontology = z.infer<typeof ontologySchema>;
 
 // --- Global intents ----------------------------------------------------------
 
-export const GLOBAL_INTENT_KEYS = ["stop", "repeat", "unsure", "grown-up"] as const;
+export const GLOBAL_INTENT_KEYS = ["stop", "repeat", "unsure", "grown-up", "are-you-real"] as const;
 export type GlobalIntentKey = (typeof GLOBAL_INTENT_KEYS)[number];
 
-/** Things a child may say in any scene: stop, say it again, I don't know, I want my grown-up. */
+/**
+ * Things a child may say in any scene: stop, say it again, I don't know,
+ * I want my grown-up, are you real.
+ */
 export const globalIntentSchema = z.object({
   key: z.enum(GLOBAL_INTENT_KEYS),
   examples: examplesSchema,

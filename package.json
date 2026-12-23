@@ -16,7 +16,8 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
     "db:seed:demo": "tsx scripts/seed-demo.ts",
-    "db:setup": "npm run db:migrate && npm run db:seed && npm run db:seed:demo"
+    "db:setup": "npm run db:migrate && npm run db:seed && npm run db:seed:demo",
+    "eval:intents": "tsx scripts/eval-intents.ts"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",

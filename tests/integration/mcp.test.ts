@@ -44,13 +44,15 @@ describe("MCP server", () => {
   });
 
   it("searches, with a reason for every hit", async () => {
-    const result = await call("search_library", { query: "kite", limit: 5 });
+    // Filtered to words so the assertion holds for any embedder: ranking quality is tested elsewhere.
+    const result = await call("search_library", { query: "kite", types: ["word"], limit: 30 });
     expect(result.isError).toBe(false);
-    const { hits } = JSON.parse(result.text) as { hits: { id: string; label: string; why: string }[] };
-    expect(hits.length).toBeGreaterThan(0);
-    expect(hits.length).toBeLessThanOrEqual(5);
+    const { hits } = JSON.parse(result.text) as { hits: { id: string; type: string; label: string; why: string }[] };
     expect(hits.map((hit) => hit.id)).toContain("word:kite");
-    expect(hits.every((hit) => hit.why.length > 0)).toBe(true);
+    expect(hits.every((hit) => hit.type === "word" && hit.why.length > 0)).toBe(true);
+
+    const few = await call("search_library", { query: "kite", limit: 2 });
+    expect((JSON.parse(few.text) as { hits: unknown[] }).hits).toHaveLength(2);
   });
 
   it("describes a node with its connections", async () => {

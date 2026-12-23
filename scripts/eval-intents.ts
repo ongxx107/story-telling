@@ -9,6 +9,9 @@
  * Pass --explain to list the stored examples nearest to each unexpected result,
  * and --all-languages to compare with examples of both languages instead of
  * only the language of the session.
+ *
+ * As a regression gate (used in CI), the run fails when the defaults do worse than
+ *   --max-wrong-route=<percent>   and/or   --min-correct=<percent>
  */
 import "./load-env";
 import { sql } from "drizzle-orm";
@@ -145,6 +148,32 @@ async function main() {
     for (const row of nearest.rows) {
       console.log(`      ${Number(row.similarity).toFixed(3)}  ${row.intent_key.padEnd(18)} [${row.lang}] ${row.text}`);
     }
+  }
+
+  const limit = (flag: string) => {
+    const arg = process.argv.find((value) => value.startsWith(`--${flag}=`));
+    if (!arg) return null;
+    const value = Number(arg.slice(flag.length + 3));
+    if (!Number.isFinite(value)) throw new Error(`--${flag} needs a number, for example --${flag}=2`);
+    return value;
+  };
+  const maxWrongRoute = limit("max-wrong-route");
+  const minCorrect = limit("min-correct");
+  const wrongRoute = (100 * overall.wrongRoute) / overall.total;
+  const correct = (100 * overall.correct) / overall.total;
+  if (maxWrongRoute !== null && wrongRoute > maxWrongRoute) {
+    console.error(`
+Gate failed: wrong-route is ${wrongRoute.toFixed(1)}%, the limit is ${maxWrongRoute}%.`);
+    process.exitCode = 1;
+  }
+  if (minCorrect !== null && correct < minCorrect) {
+    console.error(`
+Gate failed: correct is ${correct.toFixed(1)}%, at least ${minCorrect}% is required.`);
+    process.exitCode = 1;
+  }
+  if ((maxWrongRoute !== null || minCorrect !== null) && !process.exitCode) {
+    console.log(`
+Gate passed: correct ${correct.toFixed(1)}%, wrong-route ${wrongRoute.toFixed(1)}%.`);
   }
 }
 

@@ -19,10 +19,12 @@
     "db:seed:demo": "tsx scripts/seed-demo.ts",
     "db:setup": "npm run db:migrate && npm run db:seed && npm run db:seed:demo",
     "eval:intents": "tsx scripts/eval-intents.ts",
-    "search": "tsx scripts/search.ts"
+    "search": "tsx scripts/search.ts",
+    "mcp": "node mcp/launch.mjs"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "d3-force": "^3.0.1",
     "drizzle-orm": "^0.45.4",
     "next": "16.5.3",

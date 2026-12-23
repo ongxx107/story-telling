@@ -1,26 +1,70 @@
 @import "tailwindcss";
 
+@theme {
+  --color-paper: #faf5ea;
+  --color-card: #fffdf8;
+  --color-line: #e6ddcb;
+  --color-ink: #26233a;
+  --color-ink-soft: #5c5873;
+  --color-moss: #2f7362;
+  --color-moss-dark: #235648;
+  --color-moss-soft: #dcefe7;
+  --color-moon: #f6c453;
+  --color-moon-soft: #fdf0cc;
+  --color-clay: #c4553b;
+  --color-clay-soft: #fbe4dc;
+  --color-sky: #bfe3f0;
+  --font-sans: ui-rounded, "SF Pro Rounded", "Nunito", "Quicksand", "Segoe UI", system-ui, sans-serif;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-moss);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-float {
+  animation: float 5s ease-in-out infinite;
+}
+
+.animate-pop-in {
+  animation: pop-in 0.35s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .animate-pop-in {
+    animation: none;
+  }
 }

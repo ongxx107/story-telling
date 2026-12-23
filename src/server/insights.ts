@@ -14,7 +14,7 @@ import { isChoiceCategory, SYSTEM_CATEGORIES } from "@/lib/engine/engine";
 import { INPUT_MODES, type InputMode, type SessionStatus } from "@/lib/engine/types";
 import { nodeId } from "@/lib/graph/build";
 import type { ChildProfile } from "./children";
-import { describePath, getNodes, spreadActivation } from "./graph";
+import { activitiesForSkills, type ActivitySuggestion } from "./graph";
 import { minutesPlayedToday } from "./play";
 
 export type ChildInsights = {
@@ -26,7 +26,7 @@ export type ChildInsights = {
   choices: { storyTitle: string; sceneTitle: string; label: string; icon: string; count: number }[];
   vocabulary: { id: string; term: string; definition: string }[];
   sessions: { id: string; storyTitle: string; startedAt: Date; minutes: number; status: SessionStatus; answers: number }[];
-  suggestions: { id: string; title: string; description: string; minutes: number; why: string }[];
+  suggestions: ActivitySuggestion[];
 };
 
 export async function getChildInsights(db: Db, content: Content, child: ChildProfile, lang: Lang): Promise<ChildInsights> {
@@ -135,40 +135,14 @@ export async function getChildInsights(db: Db, content: Content, child: ChildPro
       status: session.status as SessionStatus,
       answers: session.answers,
     })),
-    suggestions: await suggestActivities(db, skills, lang),
+    // Offline activities are found by walking the knowledge graph from the skills that came up.
+    suggestions:
+      skills.length === 0
+        ? []
+        : await activitiesForSkills(
+            db,
+            skills.map((skill) => ({ nodeId: nodeId("skill", skill.id), score: skill.moments / skills[0].moments })),
+            lang,
+          ),
   };
-}
-
-/**
- * Offline activities for the skills that came up, found by walking the
- * knowledge graph: skill -> activity, and skill -> a skill that builds on it
- * -> activity. The path is returned as the reason.
- */
-async function suggestActivities(
-  db: Db,
-  skills: ChildInsights["skills"],
-  lang: Lang,
-): Promise<ChildInsights["suggestions"]> {
-  if (skills.length === 0) return [];
-  const most = skills[0].moments;
-  const reached = await spreadActivation(
-    db,
-    skills.map((skill) => ({ nodeId: nodeId("skill", skill.id), score: skill.moments / most })),
-    { maxHops: 2, forward: ["REINFORCED_BY"], backward: ["BUILDS_ON"] },
-  );
-  const activities = reached.filter((activation) => activation.nodeId.startsWith("activity:")).slice(0, 3);
-  const nodes = await getNodes(db, activities.flatMap((a) => [a.seedId, ...a.steps.map((step) => step.nodeId)]), lang);
-  return activities.flatMap((activation) => {
-    const node = nodes.get(activation.nodeId);
-    if (!node) return [];
-    return [
-      {
-        id: node.id,
-        title: node.label,
-        description: node.description,
-        minutes: Number(node.props.minutes ?? 0),
-        why: describePath(activation, nodes),
-      },
-    ];
-  });
 }

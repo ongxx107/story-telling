@@ -12,6 +12,7 @@ import type { DbOrTx } from "@/db/client";
 import { kgEdges, kgNodes } from "@/db/schema";
 import type { Lang } from "@/lib/content/schema";
 import type { EdgeType, NodeType } from "@/lib/graph/build";
+import { edgePhrase } from "@/lib/graph/phrases";
 
 export type Seed = { nodeId: string; score: number };
 
@@ -132,26 +133,58 @@ export async function getGraph(db: DbOrTx, lang: Lang): Promise<GraphData> {
   };
 }
 
-const EDGE_PHRASES: Record<EdgeType, [forward: string, backward: string]> = {
-  HAS_SCENE: ["has the scene", "is a scene of"],
-  LEADS_TO: ["leads to", "follows"],
-  FEATURES: ["features", "appears in"],
-  PRACTISES: ["practises", "is practised in"],
-  TEACHES: ["introduces the word", "is introduced in"],
-  ABOUT: ["is about", "is a theme of"],
-  BUILDS_ON: ["builds on", "is a base for"],
-  REINFORCED_BY: ["can be practised offline with", "is an offline way to practise"],
-};
-
 /** Turns a path into a sentence, e.g. `"Take turns" is practised in "The disagreement"`. */
 export function describePath(activation: Activation, nodes: Map<string, NodeSummary>): string {
   const label = (id: string) => `“${nodes.get(id)?.label ?? id}”`;
   let previous = activation.seedId;
   const parts: string[] = [];
   for (const step of activation.steps) {
-    const phrase = EDGE_PHRASES[step.edge]?.[step.forward ? 0 : 1] ?? "is linked to";
+    const phrase = edgePhrase(step.edge, step.forward);
     parts.push(parts.length === 0 ? `${label(previous)} ${phrase} ${label(step.nodeId)}` : `which ${phrase} ${label(step.nodeId)}`);
     previous = step.nodeId;
   }
   return parts.join(", ");
+}
+
+export type Neighbour = { node: NodeSummary; edge: EdgeType; forward: boolean; phrase: string };
+
+/** The direct neighbours of a node, with the relation read from the node's point of view. */
+export async function getNeighbours(db: DbOrTx, id: string, lang: Lang): Promise<Neighbour[]> {
+  const edges = await db.execute<{ other_id: string; type: string; forward: boolean }>(sql`
+    SELECT target_id AS other_id, type, true AS forward FROM kg_edges WHERE source_id = ${id}
+    UNION ALL
+    SELECT source_id, type, false FROM kg_edges WHERE target_id = ${id}
+  `);
+  const nodes = await getNodes(db, edges.rows.map((row) => row.other_id), lang);
+  return edges.rows.flatMap((row) => {
+    const node = nodes.get(row.other_id);
+    const edge = row.type as EdgeType;
+    return node ? [{ node, edge, forward: row.forward, phrase: edgePhrase(edge, row.forward) }] : [];
+  });
+}
+
+export type ActivitySuggestion = { id: string; title: string; description: string; minutes: number; why: string };
+
+/**
+ * Offline activities for a set of weighted skills, found by walking the graph:
+ * skill -> activity, and skill -> a skill that builds on it -> activity. The
+ * path is returned as the reason.
+ */
+export async function activitiesForSkills(db: DbOrTx, skills: Seed[], lang: Lang, limit = 3): Promise<ActivitySuggestion[]> {
+  const reached = await spreadActivation(db, skills, { maxHops: 2, forward: ["REINFORCED_BY"], backward: ["BUILDS_ON"] });
+  const activities = reached.filter((activation) => activation.nodeId.startsWith("activity:")).slice(0, limit);
+  const nodes = await getNodes(db, activities.flatMap((a) => [a.seedId, ...a.steps.map((step) => step.nodeId)]), lang);
+  return activities.flatMap((activation) => {
+    const node = nodes.get(activation.nodeId);
+    if (!node) return [];
+    return [
+      {
+        id: node.id,
+        title: node.label,
+        description: node.description,
+        minutes: Number(node.props.minutes ?? 0),
+        why: describePath(activation, nodes),
+      },
+    ];
+  });
 }

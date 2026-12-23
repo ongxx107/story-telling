@@ -1,0 +1,20 @@
+# Keep the build context small and free of local state.
+.git
+node_modules
+.next
+.cache
+coverage
+*.tsbuildinfo
+next-env.d.ts
+
+# Settings come from the environment of the container, never from a copied file.
+.env
+.env.*
+!.env.example
+
+Dockerfile
+.dockerignore
+docker-compose.yml
+.github
+docs
+*.md

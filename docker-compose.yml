@@ -31,7 +31,10 @@ services:
       DATABASE_URL: postgres://storyturn:storyturn@db:5432/storyturn
       EMBEDDINGS_PROVIDER: ${EMBEDDINGS_PROVIDER:-transformers}
       MODEL_CACHE_DIR: /app/.cache/models
+      # Creates the demo account on the first start. Set to false to start empty.
       SEED_DEMO: ${SEED_DEMO:-true}
+      # This setup is served over plain http://localhost. Behind HTTPS, set it to true.
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
     ports:
       - "${APP_PORT:-3100}:3100"
     volumes:

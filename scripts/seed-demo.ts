@@ -6,6 +6,9 @@
  * through the real play service with a seeded random policy (taps, example
  * phrases, the odd off-topic answer), so the demo data is exactly what the app
  * itself would record. Afterwards the timestamps are moved into the past.
+ *
+ * A plain run resets the demo account. With --if-missing an existing one is
+ * left alone, which is what the container does on every start.
  */
 import "./load-env";
 import { eq, sql } from "drizzle-orm";
@@ -94,6 +97,14 @@ async function playSession(deps: PlayDeps, caregiverId: string, childId: string,
 async function main() {
   const deps: PlayDeps = { db: getDb(), embedder: await getEmbedder(), content: getContent() };
   const { db } = deps;
+
+  if (process.argv.includes("--if-missing")) {
+    const [existing] = await db.select({ id: caregivers.id }).from(caregivers).where(eq(caregivers.email, DEMO_EMAIL));
+    if (existing) {
+      console.log(`Demo account ${DEMO_EMAIL} already exists, leaving it as it is.`);
+      return;
+    }
+  }
 
   // Start clean: deleting the account removes its profiles, sessions and events.
   await db.delete(caregivers).where(eq(caregivers.email, DEMO_EMAIL));

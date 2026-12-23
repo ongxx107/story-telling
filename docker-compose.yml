@@ -1,0 +1,43 @@
+name: storyturn
+
+services:
+  db:
+    image: pgvector/pgvector:1.0.0-pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: storyturn
+      POSTGRES_PASSWORD: storyturn
+      POSTGRES_DB: storyturn
+    ports:
+      # 5433 on the host so it never collides with a locally installed Postgres.
+      - "${DB_PORT:-5433}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U storyturn -d storyturn"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Full stack in containers: `docker compose --profile app up --build`
+  web:
+    profiles: ["app"]
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://storyturn:storyturn@db:5432/storyturn
+      EMBEDDINGS_PROVIDER: ${EMBEDDINGS_PROVIDER:-transformers}
+      MODEL_CACHE_DIR: /app/.cache/models
+      SEED_DEMO: ${SEED_DEMO:-true}
+    ports:
+      - "${APP_PORT:-3100}:3100"
+    volumes:
+      # The embedding model (~120 MB) is downloaded once and kept here.
+      - model-cache:/app/.cache/models
+
+volumes:
+  db-data:
+  model-cache:

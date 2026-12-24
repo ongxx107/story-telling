@@ -40,7 +40,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       {isSignup ? (
         <div>
           <label className="flex items-start gap-3 text-sm">
-            <input type="checkbox" name="consent" className="mt-1 h-4 w-4 accent-moss" />
+            <input type="checkbox" name="consent" defaultChecked={state.consent ?? false} className="mt-1 h-4 w-4 accent-moss" />
             <span>
               I am an adult, and I understand that Storyturn is a research prototype: it is meant to be tried by adults
               and is not a product for unsupervised use by children.

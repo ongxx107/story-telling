@@ -8,7 +8,8 @@ import { caregivers } from "@/db/schema";
 import { hashPassword, verifyAgainstNothing, verifyPassword } from "@/server/auth/password";
 import { createAuthSession, destroyAuthSession } from "@/server/auth/session";
 
-export type AuthFormState = { message?: string; errors?: Record<string, string>; email?: string };
+/** `email` and `consent` hand back what was entered, so a rejected form keeps it. The password is never handed back. */
+export type AuthFormState = { message?: string; errors?: Record<string, string>; email?: string; consent?: boolean };
 
 const email = z.string().trim().toLowerCase().pipe(z.email("Please enter a valid email address.").max(254));
 
@@ -28,12 +29,13 @@ function fieldErrors(error: z.ZodError): Record<string, string> {
 
 export async function signup(_previous: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const typedEmail = String(formData.get("email") ?? "");
+  const consent = formData.get("consent") === "on";
   const parsed = signupSchema.safeParse({
     email: typedEmail,
     password: formData.get("password"),
     consent: formData.get("consent") ?? undefined,
   });
-  if (!parsed.success) return { errors: fieldErrors(parsed.error), email: typedEmail };
+  if (!parsed.success) return { errors: fieldErrors(parsed.error), email: typedEmail, consent };
 
   const [created] = await getDb()
     .insert(caregivers)
@@ -41,7 +43,7 @@ export async function signup(_previous: AuthFormState, formData: FormData): Prom
     .onConflictDoNothing({ target: caregivers.email })
     .returning({ id: caregivers.id });
   if (!created) {
-    return { errors: { email: "An account with this email already exists. Try logging in." }, email: typedEmail };
+    return { errors: { email: "An account with this email already exists. Try logging in." }, email: typedEmail, consent };
   }
 
   await createAuthSession(created.id);

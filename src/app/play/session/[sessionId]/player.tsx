@@ -53,6 +53,58 @@ function sayAloud(lines: string[], locale: string) {
   }
 }
 
+// --- The speaker button ----------------------------------------------------------
+
+/**
+ * The speaker button starts from the profile's read-aloud setting. A change is
+ * kept for this story session in the tab's sessionStorage, so reloading the
+ * page does not switch the voice back on. It never leaves the browser, and the
+ * next story starts from the profile setting again.
+ */
+const soundListeners = new Set<() => void>();
+/** The choice also lives here, so the button works where sessionStorage is blocked. */
+const soundChoices = new Map<string, boolean>();
+const soundKey = (sessionId: string) => `storyturn:sound:${sessionId}`;
+
+function subscribeToSound(listener: () => void) {
+  soundListeners.add(listener);
+  return () => {
+    soundListeners.delete(listener);
+  };
+}
+
+/** What was chosen with the button in this story session, or null if it was not touched. */
+function chosenSound(sessionId: string): boolean | null {
+  const chosen = soundChoices.get(sessionId);
+  if (chosen !== undefined) return chosen;
+  try {
+    const stored = window.sessionStorage.getItem(soundKey(sessionId));
+    return stored === "on" ? true : stored === "off" ? false : null;
+  } catch {
+    return null;
+  }
+}
+
+function chooseSound(sessionId: string, on: boolean) {
+  soundChoices.set(sessionId, on);
+  try {
+    window.sessionStorage.setItem(soundKey(sessionId), on ? "on" : "off");
+  } catch {
+    // Storage is blocked: the choice still holds until the page is reloaded.
+  }
+  for (const listener of soundListeners) listener();
+}
+
+function useSound(sessionId: string, profileSetting: boolean): [boolean, (on: boolean) => void] {
+  const chosen = useSyncExternalStore(
+    subscribeToSound,
+    () => chosenSound(sessionId),
+    // The server cannot know: it renders the profile setting, and so does hydration.
+    () => null,
+  );
+  return [chosen ?? profileSetting, (on) => chooseSound(sessionId, on)];
+}
+
 // --- What a turn shows -----------------------------------------------------------
 
 type Shown = { reply: string | null; body: string[]; prompt: string | null };
@@ -165,7 +217,7 @@ export function Player({ initialTurn }: { initialTurn: PlayTurn }) {
   const [turnNumber, setTurnNumber] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [sound, setSound] = useState(initialTurn.settings.narration);
+  const [sound, setSound] = useSound(initialTurn.sessionId, initialTurn.settings.narration);
   const [listening, setListening] = useState(false);
   const [typing, setTyping] = useState(false);
   const [gate, setGate] = useState(false);
@@ -265,7 +317,7 @@ export function Player({ initialTurn }: { initialTurn: PlayTurn }) {
           <div className="h-full rounded-full bg-moon transition-[width] duration-500" style={{ width: `${Math.max(4, view.progress * 100)}%` }} />
         </div>
         <span className="hidden rounded-full bg-white/10 px-3 py-1 text-xs sm:inline">{labels.madeUp}</span>
-        <button className={ROUND_BUTTON} onClick={() => setSound((on) => !on)} aria-pressed={sound} title={sound ? labels.soundOn : labels.soundOff}>
+        <button className={ROUND_BUTTON} onClick={() => setSound(!sound)} aria-pressed={sound} title={sound ? labels.soundOn : labels.soundOff}>
           <span aria-hidden="true">{sound ? "🔊" : "🔇"}</span>
           <span className="sr-only">{sound ? labels.soundOn : labels.soundOff}</span>
         </button>

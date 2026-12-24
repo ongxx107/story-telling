@@ -4,7 +4,7 @@
  * clock, and a stolen database dump does not contain usable tokens.
  */
 import "server-only";
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { and, eq, gt, lt, sql } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -12,15 +12,11 @@ import { cache } from "react";
 import { getDb } from "@/db/client";
 import { authSessions, caregivers } from "@/db/schema";
 import { env } from "@/lib/env";
+import { hashToken, SESSION_COOKIE } from "./token";
 
-export const SESSION_COOKIE = "storyturn_session";
 const SESSION_DAYS = 30;
 
 export type Caregiver = { id: string; email: string };
-
-function hashToken(token: string): string {
-  return createHash("sha256").update(token).digest("hex");
-}
 
 export async function createAuthSession(caregiverId: string): Promise<void> {
   const db = getDb();

@@ -115,8 +115,8 @@ No `.env` file is needed: the defaults match `docker-compose.yml`. See [.env.exa
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Unit tests (70): content validation, the decision rules, the story engine, the graph builder, password hashing |
-| `npm run test:integration` | Integration tests (37) against the real database: play sessions, limits, insights, export and deletion, graph walks, search, the MCP server over stdio |
+| `npm test` | Unit tests (77): content validation, the decision rules, the story engine, the graph builder, password hashing, the paths the proxy checks |
+| `npm run test:integration` | Integration tests (41) against the real database: play sessions, limits, page ownership, insights, export and deletion, graph walks, search, the MCP server over stdio |
 | `npm run eval:intents` | Measures the intent classifier and sweeps the thresholds. `--explain` shows the nearest examples of each failure |
 | `npm run lint`, `npm run typecheck`, `npm run build` | ESLint, TypeScript, production build |
 | `npm run db:seed` | Validates `content/` and rebuilds the index and the graph |

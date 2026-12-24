@@ -114,7 +114,7 @@ This is the weakest point of the prototype: with voice on, a third party process
 
 ### 12. Accounts
 
-Passwords are hashed with scrypt (N = 2^15) with a per-password salt and compared in constant time. A session is a random token in an `HttpOnly`, `SameSite=Lax` cookie, stored as a SHA-256 hash, valid for 30 days. Every query for a profile, session or event is scoped to the signed-in account. Server Actions and API routes check the session themselves and do not rely on the proxy redirect. API routes refuse state-changing requests from another origin.
+Passwords are hashed with scrypt (N = 2^15) with a per-password salt and compared in constant time. A session is a random token in an `HttpOnly`, `SameSite=Lax` cookie, stored as a SHA-256 hash, valid for 30 days. Every query for a profile, session or event is scoped to the signed-in account. Pages, Server Actions and API routes check the session and the owner themselves and do not rely on the proxy. API routes refuse state-changing requests from another origin.
 
 ### 13. The tool server sees content only
 

@@ -107,7 +107,7 @@ Everything a caregiver owns hangs off `caregivers` with `ON DELETE CASCADE`, so 
 
 **A state machine instead of free dialogue.** This is the central product decision, and it comes from the idea the project implements: predictable, reviewable behaviour towards a child matters more than open conversation. See [SAFETY.md](SAFETY.md).
 
-**Next.js 16 with Cache Components.** Static shells are prerendered and everything that reads a cookie or the database streams in inside `Suspense`. Mutations in the caregiver area are Server Actions. The player talks to API routes instead, because it is a long-lived client component that needs explicit request and response shapes and its own error handling. `proxy.ts` redirects signed-out visitors early, and every action and route still checks the session itself.
+**Next.js 16 with Cache Components.** Static shells are prerendered and everything that reads a cookie or the database streams in inside `Suspense`. Mutations in the caregiver area are Server Actions. The player talks to API routes instead, because it is a long-lived client component that needs explicit request and response shapes and its own error handling. `proxy.ts` redirects signed-out visitors early. It also answers 404 for a profile or play-session page whose id is unknown or belongs to another account, because a page that streams has already begun a 200 response by the time it can find that out. Every page, action and route still checks the session and the owner itself.
 
 **An MCP server instead of a built-in chatbot.** The search and the graph are useful to an assistant that helps a caregiver or an author. Exposing them as tools keeps that assistant outside the application and far from the child-facing path, and the tools read content only.
 
@@ -115,8 +115,8 @@ Everything a caregiver owns hangs off `caregivers` with `ON DELETE CASCADE`, so 
 
 | Level | What | Count |
 | --- | --- | --- |
-| Unit | Decision rules, engine, content validation, graph builder and layout, hashing embedder, password hashing | 70 |
-| Integration | Services against PostgreSQL: play sessions and limits, isolation between accounts, insights, export and deletion, graph walks, search, the MCP server over stdio | 37 |
+| Unit | Decision rules, engine, content validation, graph builder and layout, hashing embedder, password hashing, the paths the proxy checks | 77 |
+| Integration | Services against PostgreSQL: play sessions and limits, isolation between accounts, the ownership lookup of the proxy, insights, export and deletion, graph walks, search, the MCP server over stdio | 41 |
 | Eval | The intent classifier on 174 held-out sentences, as a gate | 1 run |
 | Smoke | The container image with the whole stack started by compose | CI |
 

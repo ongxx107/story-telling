@@ -21,7 +21,7 @@ Interactive branching stories for young children, used together with a caregiver
 | Hybrid search | Vector search and full-text search fused by reciprocal rank, then expanded through the graph. Every result says why it is there |
 | MCP server | The search and the graph as four read-only tools for AI assistants |
 
-The story is "Tavi and the Moon Kite": 11 scenes, five questions, two paths that meet again, in English and German.
+The story is "Tavi and the Moon Kite": 11 scenes, six questions (five on either path), two paths that meet again, in English and German.
 
 ## How an answer is handled
 

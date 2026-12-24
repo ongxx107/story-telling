@@ -42,7 +42,7 @@ The decision is a pure function of the answer, the choices and the candidate lis
 
 ## How the thresholds were set
 
-`evals/intent-cases.ts` holds 174 sentences that do not appear among the examples: 73 answers to scenes, 26 global intents, and 15 off-topic remarks tried in each of the five question scenes (75). They are written the way speech recognition hands text over: lower case, no punctuation. Some expect "nothing" on purpose, such as "green" for the ribbon question.
+`evals/intent-cases.ts` holds 174 sentences that do not appear among the examples: 73 answers to scenes, 26 global intents, and 15 off-topic remarks tried in each of the five question scenes that ask again (75). The sixth question is open and accepts any answer, so it is left out. They are written the way speech recognition hands text over: lower case, no punctuation. Some expect "nothing" on purpose, such as "green" for the ribbon question.
 
 `npm run eval:intents` embeds them, sweeps the thresholds and prints the cases that did not come out as expected.
 

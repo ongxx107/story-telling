@@ -2,7 +2,7 @@ import type { StoryInput } from "@/lib/content/schema";
 
 /**
  * "Tavi and the Moon Kite": an original short story with two paths that meet
- * again, five questions and one ending.
+ * again, six questions (five on either path) and one ending.
  *
  * Authoring rules followed here (see docs/SAFETY.md):
  * - every reply is written out; nothing is generated at runtime
